@@ -7,7 +7,7 @@ import numpy.typing as npt
 from humanola import constants, dataset, robo
 from native import Follower, UrFollowerNotSim, UrFollowerSim
 
-LEADER_TOPIC = "ctl/ur-leader"
+DEFAULT_TOPIC = "ctl/ur-leader"
 
 RUNTIME = None
 
@@ -93,6 +93,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--sim", action="store_true")
     parser.add_argument("--host", metavar="IP", help="ip of the follower arm")
+    parser.add_argument(
+        "--topic",
+        default=DEFAULT_TOPIC,
+        help="topic the leader publishes on, one per leader / follower pair",
+    )
     args = parser.parse_args()
     if not args.sim and args.host is None:
         parser.error("--host is required")
@@ -108,7 +113,7 @@ if __name__ == "__main__":
             name="UR follower",
         )
         .attach_device_subscriber(
-            topic=LEADER_TOPIC,
+            topic=args.topic,
             name="UR follower arm",
             desc="Mirrors the joints of the UR leader arm",
             rate=60,

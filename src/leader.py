@@ -5,7 +5,7 @@ import argparse
 from humanola import robo
 from native import Leader, UrLeaderNotSim, UrLeaderSim
 
-LEADER_TOPIC = "ctl/ur-leader"
+DEFAULT_TOPIC = "ctl/ur-leader"
 
 
 class LeaderDevice:
@@ -36,6 +36,11 @@ if __name__ == "__main__":
         action="store_false",
         help="only read the joints, the arm is put in freedrive some other way",
     )
+    parser.add_argument(
+        "--topic",
+        default=DEFAULT_TOPIC,
+        help="topic the leader publishes on, one per leader / follower pair",
+    )
     args = parser.parse_args()
     if not args.sim and args.host is None:
         parser.error("--host is required")
@@ -53,7 +58,7 @@ if __name__ == "__main__":
             name="UR leader",
         )
         .attach_device(
-            topic=LEADER_TOPIC,
+            topic=args.topic,
             name="UR leader arm",
             desc="Publishes the joints of the UR leader arm",
             rate=60,
